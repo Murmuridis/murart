@@ -1,0 +1,33 @@
+name: Собрать APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Инструменты
+        run: sudo apt-get update -q && sudo apt-get install -yq aapt zipalign apksigner dalvik-exchange libandroid-23-java
+      - name: Собрать APK
+        run: ./ci/build_apk.sh
+      - name: Проверить подпись
+        run: |
+          GOT=$(apksigner verify --print-certs build/murart.apk | grep -m1 'SHA-256' | awk '{print $NF}')
+          WANT=$(keytool -list -v -keystore ci/debug.keystore -storepass android -alias androiddebugkey | grep -m1 'SHA256:' | awk '{print $2}' | tr -d ':' | tr 'A-F' 'a-f')
+          test -n "$GOT" && test "$GOT" = "$WANT"
+      - name: Выложить в релиз
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat VERSION)
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest build/murart.apk --clobber
+            gh release upload latest build/version.json --clobber
+            gh release edit latest --title "МурАрт $V" --notes "Сборка ${GITHUB_SHA::7}" --latest
+          else
+            gh release create latest build/murart.apk build/version.json --title "МурАрт $V" --notes "Сборка ${GITHUB_SHA::7}" --latest
+          fi

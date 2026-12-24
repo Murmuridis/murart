@@ -3,6 +3,8 @@ package nl.mikem.murart;
 import android.app.Activity;
 import android.app.UiModeManager;
 import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.*;
@@ -14,11 +16,13 @@ public class MainActivity extends Activity {
     WebView w;
     boolean tv;
     final Sync sync = new Sync();
+    Update upd;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         UiModeManager u = (UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
         tv = u.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION || getPackageManager().hasSystemFeature("android.software.leanback");
+        upd = new Update(getApplicationContext(), new Update.Ui() { public void on(String s, String n, int p) { updated(s, n, p); } });
         w = new WebView(this);
         w.setBackgroundColor(0xFF0D0B09);
         w.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -52,6 +56,23 @@ public class MainActivity extends Activity {
     @Override protected void onPause() { w.onPause(); super.onPause(); }
     @Override protected void onDestroy() { sync.stop(); w.destroy(); super.onDestroy(); }
 
+    void updated(final String state, final String name, final int percent) {
+        runOnUiThread(new Runnable() { public void run() {
+            if (!isDestroyed()) w.evaluateJavascript("onUpd(" + JSONObject.quote(state) + "," + JSONObject.quote(name) + "," + percent + ")", null);
+        } });
+    }
+    /** Ответ установщика: показать системное окно подтверждения или сообщить об отказе. */
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (!Update.ACTION.equals(i.getAction())) return;
+        int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
+        if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            Intent q = i.getParcelableExtra(Intent.EXTRA_INTENT);
+            try { startActivity(q); } catch (Exception e) { updated("bad", "", 0); }
+        } else if (st == PackageInstaller.STATUS_FAILURE_ABORTED) updated("stop", "", 0);
+        else if (st != PackageInstaller.STATUS_SUCCESS) updated("bad", "", 0);
+    }
+
     void result(final boolean ok, final String text) {
         runOnUiThread(new Runnable() { public void run() {
             w.evaluateJavascript("onSync(" + ok + "," + JSONObject.quote(text) + ")", null);
@@ -74,6 +95,9 @@ public class MainActivity extends Activity {
                 Remind.set(MainActivity.this, on, h, m);
             } });
         }
+        @JavascriptInterface public String version() { return Update.info(MainActivity.this).versionName; }
+        @JavascriptInterface public void updCheck() { upd.check(); }
+        @JavascriptInterface public void updInstall() { upd.install(); }
         @JavascriptInterface public String syncHost(String json) {
             return sync.host(json, new Sync.Done() { public void on(boolean ok, String t) { result(ok, t); } });
         }

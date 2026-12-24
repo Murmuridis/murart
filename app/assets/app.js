@@ -1,7 +1,7 @@
 'use strict';
 const A=window.MurArt||null,$=s=>document.querySelector(s),app=$('#app');
 const by={};P.forEach(p=>by[p.id]=p);
-const VER='1.0.0',GAP=[1,3,7,21,60];
+const VER=A&&A.version?A.version():'в браузере',GAP=[1,3,7,21,60];
 const RANK=[[0,'Зритель'],[5,'Любитель'],[12,'Знаток'],[20,'Коллекционер'],[30,'Эксперт'],[45,'Хранитель музея']];
 const day=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 const rnd=n=>Math.floor(Math.random()*n),shuf=a=>{a=a.slice();for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -51,7 +51,7 @@ function show(foc){clearTimeout(timer);if(A&&A.awake)A.awake(false);const [fn,a]
 function root(fn){stack=[[fn,[]]];show('.nav .on')}
 function back(){if(stopHost())return true;if(stack.length>1){stack.pop();show();return true}if(stack[0]&&stack[0][0]!=home){root(home);return true}return false}
 window.appBack=back;
-const nav=on=>'<div class="nav"><b>МурАрт</b>'+[['home','Сегодня'],['map','Карта'],['games','Игры'],['deck','Колода'],['more','Ещё']].map(n=>`<button data-a="nav" data-v="${n[0]}" class="${n[0]==on?'on':''}">${n[1]}</button>`).join('')+'</div>';
+const nav=on=>'<div class="nav"><b>МурАрт</b>'+[['home','Сегодня'],['map','Карта'],['games','Игры'],['deck','Колода'],['more',U.st=='new'?'Ещё •':'Ещё']].map(n=>`<button data-a="nav" data-v="${n[0]}" class="${n[0]==on?'on':''}">${n[1]}</button>`).join('')+'</div>';
 const img=(p,t)=>`${t?'th':'img'}/${p.id}.jpg`;
 const meta=p=>`${ART[p.a][0]}, ${p.y}`;
 
@@ -181,7 +181,15 @@ function more(foc){const m=me();draw(`<div class="page scroll"><h1 style="margin
   <div class="set"><div><b>Перенос прогресса</b><div class="dim">Между ТВ, телефоном и планшетом по домашнему Wi-Fi</div></div><button class="btn" data-a="sync">Открыть</button></div></div><div>
   ${tv()?'<div class="set"><div><b>Напоминания</b><div class="dim">Включаются на телефоне или планшете</div></div></div>':`<div class="set"><div><b>Напоминание</b><div class="dim">${S.rem.on?'Каждый день в '+hm():'Выключено'}</div></div><button class="btn" id="rb" data-a="rem">${S.rem.on?'Выключить':'Включить'}</button></div>
   ${S.rem.on?`<div class="set"><div>Время</div><div class="row"><button class="btn" id="rm" data-a="time" data-v="-30">Раньше</button><button class="btn" id="rp" data-a="time" data-v="30">Позже</button></div></div>`:''}`}
+  <div class="set"><div><b>Обновление</b><div class="dim" id="ut">${updText()}</div></div>${['load','wait','ask'].includes(U.st)?'':U.st=='new'||U.st=='stop'||U.st=='bad'?'<button class="btn p" id="ub" data-a="upd" data-v="1">Обновить</button>':'<button class="btn" id="ub" data-a="upd">Проверить</button>'}</div>
   <div class="set"><div><b>О приложении</b><div class="dim">МурАрт ${VER}. Зал «Нидерланды и Фландрия»: ${P.length} картин, ${Object.keys(ART).length} художников. Изображения из открытых коллекций: ${Object.values(MUS).join('; ')}.</div></div></div></div></div></div>`+nav('more'),foc||'.nav .on')}
+const U={st:'',name:'',p:0};
+function updText(){return{wait:'Проверяю…',last:'У вас последняя версия',new:`Доступна версия ${U.name}`,load:`Загружаю: ${U.p}%`,ask:'Подтвердите установку в системном окне. Прогресс сохранится.',
+  stop:'Установка отменена',bad:'Не удалось обновить. Попробуйте ещё раз',fail:'Не удалось проверить. Нужен интернет'}[U.st]||'Версия '+VER}
+window.onUpd=(st,name,p)=>{const old=U.st;U.st=st;if(name)U.name=name;U.p=p;
+  if(U.quiet){U.quiet=false;if(st=='fail')U.st='';if(st=='new'&&[home,map,games,deck].includes(view)){const b=$('.nav [data-v=more]');if(b)b.textContent='Ещё •'}}
+  if(view!=more)return;if(st=='load'&&old=='load'){$('#ut').textContent=updText();return}more(document.activeElement&&document.activeElement.id=='ub'||old=='wait'?'#ub':null)};
+function updQuiet(){if(!A||!A.updCheck||S.upd==day())return;S.upd=day();save();U.quiet=true;A.updCheck()}
 function prof(){draw(`<div class="page scroll"><h1 style="margin-bottom:.8rem">Профили</h1>${S.prof.map((p,i)=>`<div class="set"><div><b>${esc(p.name)}</b><div class="dim">Карт: ${Object.values(p.cards).filter(c=>c.got).length}</div></div>${i==S.cur?'<span class="gold">Сейчас</span>':`<button class="btn" data-a="usep" data-v="${i}">Выбрать</button>`}</div>`).join('')}
   <p class="dim" style="margin:1.2rem 0 .5rem">Имя</p><input id="nm" maxlength="16" placeholder="Например, Бася">
   <div class="row" style="margin-top:.8rem"><button class="btn" data-a="ren">Переименовать текущий</button>${S.prof.length<4?'<button class="btn p" data-a="addp">Добавить</button>':''}</div>
@@ -220,6 +228,7 @@ addp:()=>{const n=$('#nm').value.trim();if(!n)return $('#nm').focus();S.prof.pus
 ren:()=>{const n=$('#nm').value.trim();if(!n)return $('#nm').focus();me().name=n;save();show()},
 rem:()=>{S.rem.on=!S.rem.on;setRem();more('#rb')},
 time:v=>{let t=(S.rem.h*60+S.rem.m+ +v+1440)%1440;S.rem.h=Math.floor(t/60);S.rem.m=t%60;setRem();more(v<0?'#rm':'#rp')},
+upd:v=>{U.quiet=false;if(!A||!A.updCheck)return onUpd('fail','',0);if(v){U.st='load';U.p=0;A.updInstall()}else{U.st='wait';A.updCheck()}more()},
 sync:()=>{num='';msg='';go(sync)},
 host:()=>{const c=A?A.syncHost(JSON.stringify(me())):'';if(c){host=c;msg=''}else msg='Нет подключения к Wi-Fi.';sync()},
 key:v=>{if(v=='x')num=num.slice(0,-1);else if(num.length<5)num+=v;sync(num.length==5?'[data-a=join]':v=='x'?'#kd':'#k'+v)},
@@ -250,4 +259,4 @@ addEventListener('keydown',e=>{const k=e.key,inp=document.activeElement&&documen
 addEventListener('touchstart',()=>document.body.classList.remove('kbd'),{passive:true});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(document.activeElement&&document.activeElement.tagName=='INPUT')return;fit();if(view==lesson&&L)lesson(L.id);else if(view!=gallery)show()},150)});
 fit();if(tv())document.body.classList.add('kbd');if(S.rem.on)setRem();
-stack=[[home,[]]];show();
+stack=[[home,[]]];show();updQuiet();
