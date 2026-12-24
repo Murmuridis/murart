@@ -2,6 +2,7 @@ name: Собрать APK
 on:
   push:
     branches: [main]
+    paths: ['app/**', 'VERSION', 'ci/build_apk.sh', '.github/workflows/build.yml']
   workflow_dispatch:
 permissions:
   contents: write

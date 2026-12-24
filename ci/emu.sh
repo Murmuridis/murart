@@ -21,20 +21,20 @@ sleep 15; shot 1-home
 if [ $D = tv ]; then
   adb shell input keyevent 23; sleep 4; shot 2-lesson; adb shell input keyevent 23; sleep 3; shot 3-detail
   adb shell input keyevent 4; sleep 2; adb shell input keyevent 19; sleep 1; for i in 1 2 3 4; do adb shell input keyevent 22; sleep 0.6; done; adb shell input keyevent 23; sleep 2; shot 4-more
-  # «Обновление» справа: ищем по тексту, иначе вниз
-  dump; grep -o 'text="[^"]*"' /tmp/u.xml | sort -u | head -30
-  for i in 20 20 22 20; do adb shell input keyevent $i; sleep 0.6; done; shot 5-focus
-  adb shell input keyevent 23; sleep 10; shot 6-check
+  adb shell input keyevent 20; sleep 1; shot 5-focus
+  adb shell input keyevent 23; sleep 25; shot 6-ask; dump; grep -o 'text="[^"]*"' /tmp/u.xml | sort -u | head
+  tap 'Update|Install|Обновить|Установить' || { adb shell input keyevent 22; adb shell input keyevent 23; }
+  sleep 20; shot 8-after; echo "после обновления $(ver)"
 else
   tap 'Войти в картину'; sleep 2; shot 2-lesson; tap 'На что смотреть'; sleep 2; shot 3-detail; adb shell input keyevent 4; sleep 2
   tap 'Ещё.*'; shot 4-more; tap 'Включить'; sleep 2; shot 5-remind; tap 'Allow|Разрешить'; sleep 2
   echo "будильник: $(adb shell dumpsys alarm | grep -c "$PK")"
   adb shell am broadcast -a tick -n $PK/.Remind >/dev/null; sleep 3; echo "уведомлений: $(adb shell dumpsys notification --noredact | grep -c "pkg=$PK")"
   adb shell cmd statusbar expand-notifications; sleep 2; shot 6-note; adb shell cmd statusbar collapse; sleep 2
-fi
 tap 'Обновить' || { tap 'Проверить'; sleep 6; tap 'Обновить'; }
 sleep 25; shot 7-ask
 tap 'Update|Install|Обновить|Установить'; sleep 20; shot 8-after; echo "после обновления $(ver)"
+fi
 adb shell am start -n $PK/.MainActivity >/dev/null; sleep 10; shot 9-again
 adb logcat -d | grep -E "AndroidRuntime|chromium.*(ERROR|Uncaught)|FATAL" | grep -iE "murart|console|FATAL|Uncaught" | head -20
 adb shell pidof $PK && echo "работает"
