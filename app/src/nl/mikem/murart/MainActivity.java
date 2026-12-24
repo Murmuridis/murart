@@ -95,6 +95,14 @@ public class MainActivity extends Activity {
                 Remind.set(MainActivity.this, on, h, m);
             } });
         }
+        // открываем только поиск картинок, ничего другого
+        @JavascriptInterface public void openUrl(final String u) {
+            if (u == null || !u.startsWith("https://www.google.com/search?")) return;
+            runOnUiThread(new Runnable() { public void run() {
+                try { startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(u))); }
+                catch (Exception e) { android.widget.Toast.makeText(MainActivity.this, "Не найден браузер", android.widget.Toast.LENGTH_LONG).show(); }
+            } });
+        }
         @JavascriptInterface public String version() { return Update.info(MainActivity.this).versionName; }
         @JavascriptInterface public void updCheck() { upd.check(); }
         @JavascriptInterface public void updInstall() { upd.install(); }

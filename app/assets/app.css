@@ -143,3 +143,25 @@ input{background:var(--pan);border:1px solid var(--line);border-radius:.3rem;pad
 .pan .row:last-child{background:var(--bg)}.wide .pan .row:last-child{background:var(--pan)}
 .pan .row .btn.p{position:static}
 .mp{max-height:40vh}.mpi .th img{height:6rem}.wide .mp{max-height:none}
+
+/* рассказ без репродукции */
+.plt{position:absolute;inset:0;display:grid;place-items:center;padding:1.6rem;background:radial-gradient(circle at 50% 38%,#33281a,#0d0b09 75%)}
+.plt>div{border:1px solid #8a7344;outline:1px solid #4a3d26;outline-offset:.5rem;padding:1.7rem 1.6rem;text-align:center;max-width:88%;display:flex;flex-direction:column;gap:.7rem}
+.plt b{font-weight:400;color:var(--gold)}.plt strong{font:400 2.1rem/1.12 O,serif}.plt span{color:var(--dim)}
+.wide .plt strong{font-size:3.2rem}.wide .plt>div{padding:3rem 3.2rem}
+.hero .plt{height:62%;bottom:auto}.wide .hero .plt{left:44%;height:100%}
+.q .plt strong{font-size:1.7rem}.wide .q .plt strong{font-size:2.8rem}
+.tpl{width:100%;height:7.2rem;display:grid;place-items:center;padding:.4rem;background:radial-gradient(circle at 50% 40%,#3a2d1c,#17120c 80%);color:var(--gold);text-align:center;overflow:hidden}
+.tpl b{font:400 1rem/1.1 O,serif;overflow-wrap:anywhere}
+.mpi .tpl{height:6rem}.wide .tpl{height:8rem}.wide .mpi .tpl{height:5.4rem}
+.dc .tpl,.wide .dc .tpl{height:auto;aspect-ratio:.86;border-radius:.3rem}.dc.lock .tpl{opacity:.5}.th.new .tpl{opacity:.55}
+.bel .card .tpl{height:13.5rem;border-radius:.45rem}.wide .bel .card .tpl{height:18rem}.bel .card .tpl b{font-size:1.7rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.1rem;padding:.2rem}
+.chip{border:1px solid var(--line);border-radius:2rem;padding:.45rem 1rem;background:var(--pan);font-size:.92rem}.chip i{font-style:normal;color:var(--dim)}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#17120b}.chip.on i{color:#4a3a1c}
+.hl{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;padding:.3rem .2rem;width:100%}.hl i{font-style:normal;color:var(--dim);font-size:.86em;white-space:nowrap;text-decoration:underline;text-underline-offset:.2em}
+.qr{width:min(17rem,44vh);height:min(17rem,44vh);border-radius:.4rem}
+.wide .mpi .th img,.wide .mpi .tpl{height:4.7rem}.wide .mpi{padding-top:5.4rem}.wide .mpi h1{font-size:2.8rem}
+.mpi>.btn.p{position:sticky;bottom:0;z-index:2;flex:none}
+.wide .hero.port .tx{gap:1rem}.wide .hero.port h1{font-size:3rem}.wide .hero.port .bt{gap:.65rem}.wide .hero.port .btn{min-height:2.8rem;padding-top:.45rem;padding-bottom:.45rem}
+.wide .hero.px .plt{left:46%}.wide .hero.px .sh{background:none}
