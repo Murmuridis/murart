@@ -1,0 +1,85 @@
+package nl.mikem.murart;
+
+import android.app.Activity;
+import android.app.UiModeManager;
+import android.content.Context;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.os.*;
+import android.view.*;
+import android.webkit.*;
+import org.json.JSONObject;
+
+public class MainActivity extends Activity {
+    WebView w;
+    boolean tv;
+    final Sync sync = new Sync();
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        UiModeManager u = (UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
+        tv = u.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION || getPackageManager().hasSystemFeature("android.software.leanback");
+        w = new WebView(this);
+        w.setBackgroundColor(0xFF0D0B09);
+        w.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        w.setVerticalScrollBarEnabled(false); w.setHorizontalScrollBarEnabled(false);
+        WebSettings s = w.getSettings();
+        s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setTextZoom(100);
+        s.setAllowFileAccess(true); s.setBlockNetworkLoads(true);
+        w.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) { return true; }
+        });
+        w.addJavascriptInterface(new Bridge(), "MurArt");
+        w.setFocusable(true); w.setFocusableInTouchMode(true);
+        setContentView(w);
+        if (tv) w.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        w.requestFocus();
+        w.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override public void onBackPressed() {
+        w.evaluateJavascript("window.appBack?appBack():false", new ValueCallback<String>() {
+            public void onReceiveValue(String v) { if (!"true".equals(v)) finish(); }
+        });
+    }
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        // Кнопка OK на пульте приходит как DPAD_CENTER, странице нужен Enter
+        if (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER)
+            return super.dispatchKeyEvent(new KeyEvent(e.getDownTime(), e.getEventTime(), e.getAction(), KeyEvent.KEYCODE_ENTER, e.getRepeatCount(), e.getMetaState()));
+        return super.dispatchKeyEvent(e);
+    }
+    @Override protected void onResume() { super.onResume(); w.onResume(); w.requestFocus(); }
+    @Override protected void onPause() { w.onPause(); super.onPause(); }
+    @Override protected void onDestroy() { sync.stop(); w.destroy(); super.onDestroy(); }
+
+    void result(final boolean ok, final String text) {
+        runOnUiThread(new Runnable() { public void run() {
+            w.evaluateJavascript("onSync(" + ok + "," + JSONObject.quote(text) + ")", null);
+        } });
+    }
+
+    class Bridge {
+        @JavascriptInterface public boolean isTv() { return tv; }
+        @JavascriptInterface public void awake(final boolean on) {
+            runOnUiThread(new Runnable() { public void run() {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            } });
+        }
+        @JavascriptInterface public void remind(final boolean on, final int h, final int m) {
+            runOnUiThread(new Runnable() { public void run() {
+                Remind.channel(MainActivity.this);
+                if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+                Remind.set(MainActivity.this, on, h, m);
+            } });
+        }
+        @JavascriptInterface public String syncHost(String json) {
+            return sync.host(json, new Sync.Done() { public void on(boolean ok, String t) { result(ok, t); } });
+        }
+        @JavascriptInterface public void syncStop() { sync.stop(); }
+        @JavascriptInterface public void syncJoin(String code, String json) {
+            Sync.join(code, json, new Sync.Done() { public void on(boolean ok, String t) { result(ok, t); } });
+        }
+    }
+}
