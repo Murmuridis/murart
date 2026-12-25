@@ -1,0 +1,13 @@
+name: Загрузить недостающие картины (один раз)
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/fetch2.py
+      - run: tar czf assets2.tgz -C out . && gh release upload assets assets2.tgz --clobber
+        env: { GH_TOKEN: '${{ github.token }}' }
