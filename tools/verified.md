@@ -11,5 +11,9 @@ beetle (Phillips), fascist (Виртуальный Русский музей), b
 Четвёртая часть: milkmaid (Rijksmuseum), annun, brigida, court, bedroom (NGA), trinity (Рамблер), pompeii (Вокруг света, Культура.РФ),
 sportsmen (Рувики), square (РБК, Русский музей), bread (журнал «Третьяковская галерея»), cards, liberty, may (Википедия), galette (National Gallery), tempest (Smarthistory),
 toledo (Met), temeraire (National Gallery), dance2 (MoMA), marc (Walker, Википедия), splash (Tate), betty (SLAM), margar (Phillips Collection), pipe, klee (Kunstmuseum Basel по thehistoryofart).
-Частично: arrow, madonna, schiele, drinker (медальон есть, чей профиль не подтверждён), guests, comp7 (эскизы да, срок работы нет), horizon.
-Не сверены 28: heda wheat rself unknown peaches bogatyrs appearance hunters bolshevik popova dvoika overtown venus mona athens adam matthew canaletto durer meninas jatte wanderer scream modigliani mondrian guernica circles memory.
+Пятая часть: drinker (Википедия, WikiArt: Мориц по Хофстеде де Грооту), heda, rself (NGA), wheat (Met), unknown, bogatyrs, peaches (Вокруг света, Культура.РФ),
+appearance (БРЭ), bolshevik (World History Encyclopedia, АиФ), overtown (РБК), dvoika (Рамблер, Википедия), popova (MoMA, Tate), venus (Уффици), athens (Музеи Ватикана),
+matthew (Smarthistory, TheCollector), durer (Старая пинакотека, artnet), meninas (Википедия; про время появления креста источники спорят), jatte (AIC), scream (Нац. музей Осло, CBS), guernica (Reina Sofía).
+Частично: arrow, madonna, schiele, guests, comp7 (эскизы да, срок работы нет), horizon,
+hunters (позировали и Чехов да, «охотничьи нелепости» нет), mona (кража да, «не отдал заказчику» нет), adam (стоя да, «неохотно» нет), memory (сыр да, размер нет).
+Не сверены 5: canaletto wanderer modigliani mondrian circles.
