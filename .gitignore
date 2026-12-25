@@ -2,3 +2,4 @@ build/
 tools/f/
 test/out/
 __pycache__/
+*.whl

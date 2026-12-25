@@ -44,7 +44,7 @@ function merge(o){if(!o||typeof o!='object'||!o.cards)return false;const m=me();
   save();return true}
 
 /* ---------- экран и фокус ---------- */
-let wide=false,view=null,stack=[],timer=0;
+let wide=false,view=null,stack=[],timer=0,guard=null; // guard: экран игры вдвоём (two.js)
 function fit(){const w=innerWidth,h=innerHeight;wide=w>h*1.15;
   document.documentElement.style.fontSize=(wide?Math.max(11,Math.min(w/60,h/33.75)):Math.max(15,Math.min(w/24.4,h/46)))+'px';
   document.body.classList.toggle('wide',wide)}
@@ -52,9 +52,9 @@ function draw(html,foc){app.innerHTML=html;
   const f=foc&&$(foc)||$('[data-f]')||$('#app button');
   if(f&&document.body.classList.contains('kbd'))f.focus({preventScroll:true})}
 function go(fn,...a){stack.push([fn,a]);if(stack.length>30)stack.splice(1,1);show()}
-function show(foc){clearTimeout(timer);if(A&&A.awake)A.awake(false);const [fn,a]=stack[stack.length-1];view=fn;fn(...a,foc)}
+function show(foc){clearTimeout(timer);if(A&&A.awake)A.awake(false);const [fn,a]=stack[stack.length-1];view=fn;if(guard&&fn!=guard.view)guard.leave();fn(...a,foc)}
 function root(fn){stack=[[fn,[]]];show('.nav .on')}
-function back(){if(stopHost())return true;if(stack.length>1){stack.pop();show();return true}if(stack[0]&&stack[0][0]!=home){root(home);return true}return false}
+function back(){if(stopHost())return true;if(guard&&view==guard.view&&guard.back())return true;if(stack.length>1){stack.pop();show();return true}if(stack[0]&&stack[0][0]!=home){root(home);return true}return false}
 window.appBack=back;
 const nav=on=>'<div class="nav"><b>МурАрт</b>'+[['home','Сегодня'],['map','Карта'],['games','Игры'],['deck','Колода'],['more',U.st=='new'?'Ещё •':'Ещё']].map(n=>`<button data-a="nav" data-v="${n[0]}" class="${n[0]==on?'on':''}">${n[1]}</button>`).join('')+'</div>';
 const img=(p,t)=>`${t?'th':'img'}/${p.id}.jpg`;
@@ -191,7 +191,7 @@ function place(){const m=$('.mp');if(!m)return;const W=m.clientWidth,H=m.clientH
 // лента проверенных фактов
 let FL=[],FI=0;const allF=()=>Object.keys(FP).reduce((r,k)=>r.concat(FP[k].map(f=>({p:by[k],f,t:by[k].t,l:'История картины'}))),[]).concat(Object.keys(FA).reduce((r,k)=>r.concat(FA[k].map(f=>({p:P.find(p=>p.a==k&&!p.x)||P.find(p=>p.a==k),f,t:ART[k][0],l:'Из жизни художника'}))),[]));
 function factv(){if(!FL.length)FL=shuf(allF());const x=FL[FI%FL.length];draw(shell(pic(x.p),`<div style="display:flex;justify-content:space-between;gap:1rem"><span class="gold">${x.l}</span><span class="dim">${FI%FL.length+1} из ${FL.length}</span></div><h1>${x.t}</h1>${facts([x.f])}<p class="dim" style="font-size:.85em">На картине: ${x.p.t}, ${meta(x.p)}</p><div class="g"></div><div class="row"><button class="btn" data-a="open" data-v="${x.p.id}">К картине</button><button class="btn p" data-f data-a="nf">Ещё факт</button></div>`));frame(x.p)}
-function games(){draw(`<div class="page scroll"><h1 style="margin-bottom:1.2rem">Игры</h1><div class="list">${Object.keys(GAME).map((g,i)=>`<button class="it" data-a="play" data-v="${g}"><img src="th/${COVER[g]}.jpg" alt=""><div><h2>${GAME[g][0]}</h2><div class="dim">${GAME[g][1]}</div></div></button>`).join('')}
+function games(){draw(`<div class="page scroll"><h1 style="margin-bottom:1.2rem">Игры</h1><div class="list"><button class="it" data-a="duel"><img src="th/dance.jpg" alt=""><div><h2>Вдвоём</h2><div class="dim">Вопросы на этом экране, ответы с двух телефонов. В конце аукцион</div></div></button>${Object.keys(GAME).map((g,i)=>`<button class="it" data-a="play" data-v="${g}"><img src="th/${COVER[g]}.jpg" alt=""><div><h2>${GAME[g][0]}</h2><div class="dim">${GAME[g][1]}</div></div></button>`).join('')}
   <button class="it" data-a="facts"><img src="th/mona.jpg" alt=""><div><h2>Проверенные факты</h2><div class="dim">Истории картин и художников с указанием источника</div></div></button>
   <button class="it" data-a="gal"><img src="th/delft.jpg" alt=""><div><h2>Режим галереи</h2><div class="dim">Картины сменяют друг друга, как в музее</div></div></button></div></div>`+nav('games'),'.nav .on')}
 let dh='';

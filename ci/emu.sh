@@ -36,5 +36,14 @@ sleep 25; shot 7-ask
 tap 'Update|Install|Обновить|Установить'; sleep 20; shot 8-after; echo "после обновления $(ver)"
 fi
 adb shell am start -n $PK/.MainActivity >/dev/null; sleep 10; shot 9-again
+# игра вдвоём: настоящий сервер на устройстве, два «телефона» через nc
+tap 'Игры'; tap 'Вдвоём.*'; sleep 4; shot 10-lobby; dump
+AD=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]{4}' /tmp/u.xml | head -1); PIN=$(grep -oE 'text="[0-9]{4}"' /tmp/u.xml | head -1 | grep -oE '[0-9]{4}'); echo "адрес $AD код $PIN"
+req(){ printf '%b' "$1" > /tmp/r; adb push /tmp/r /data/local/tmp/r >/dev/null; adb shell "nc -w 6 ${AD%:*} ${AD#*:} < /data/local/tmp/r" | tr -d '\r'; }
+say(){ req "POST /api/in?id=$1&k=$PIN HTTP/1.1\r\nContent-Length: $(printf %s "$2" | wc -c)\r\n\r\n$2" | head -1; }
+req "GET / HTTP/1.1\r\n\r\n" | grep -E 'HTTP|title' | head -2
+say aaaaaaaa1111 '{"t":"hi","n":"Бася"}'; say bbbbbbbb2222 '{"t":"hi","n":"Женечка"}'; sleep 1; shot 11-ready
+say aaaaaaaa1111 '{"t":"next","s":1}'; sleep 1; say bbbbbbbb2222 '{"t":"next","s":2}'; sleep 3; shot 12-ask
+req "GET /api/state?id=aaaaaaaa1111&k=$PIN&v=0 HTTP/1.1\r\n\r\n" | tail -1 | cut -c1-300; echo
 adb logcat -d | grep -E "AndroidRuntime|chromium.*(ERROR|Uncaught)|FATAL" | grep -iE "murart|console|FATAL|Uncaught" | head -20
 adb shell pidof $PK && echo "работает"

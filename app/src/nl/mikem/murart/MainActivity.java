@@ -17,12 +17,17 @@ public class MainActivity extends Activity {
     boolean tv;
     final Sync sync = new Sync();
     Update upd;
+    Duel duel;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         UiModeManager u = (UiModeManager) getSystemService(Context.UI_MODE_SERVICE);
         tv = u.getCurrentModeType() == Configuration.UI_MODE_TYPE_TELEVISION || getPackageManager().hasSystemFeature("android.software.leanback");
         upd = new Update(getApplicationContext(), new Update.Ui() { public void on(String s, String n, int p) { updated(s, n, p); } });
+        final android.content.res.AssetManager am = getApplicationContext().getAssets();
+        duel = new Duel(new Duel.Files() { public java.io.InputStream open(String p) throws java.io.IOException { return am.open(p); } },
+            new Duel.Ui() { public void on(final String id, final String j) { runOnUiThread(new Runnable() { public void run() {
+                if (!isDestroyed()) w.evaluateJavascript("onDuel(" + JSONObject.quote(id) + "," + JSONObject.quote(j) + ")", null); } }); } });
         w = new WebView(this);
         w.setBackgroundColor(0xFF0D0B09);
         w.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -54,7 +59,7 @@ public class MainActivity extends Activity {
     }
     @Override protected void onResume() { super.onResume(); w.onResume(); w.requestFocus(); }
     @Override protected void onPause() { w.onPause(); super.onPause(); }
-    @Override protected void onDestroy() { sync.stop(); w.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { sync.stop(); duel.close(); w.destroy(); super.onDestroy(); }
 
     void updated(final String state, final String name, final int percent) {
         runOnUiThread(new Runnable() { public void run() {
@@ -109,6 +114,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public String syncHost(String json) {
             return sync.host(json, new Sync.Done() { public void on(boolean ok, String t) { result(ok, t); } });
         }
+        @JavascriptInterface public String duelOpen() { return duel.open(); }
+        @JavascriptInterface public void duelPush(String id, String json) { duel.push(id, json); }
+        @JavascriptInterface public void duelDrop(String id) { duel.drop(id); }
+        @JavascriptInterface public void duelClose() { duel.close(); }
         @JavascriptInterface public void syncStop() { sync.stop(); }
         @JavascriptInterface public void syncJoin(String code, String json) {
             Sync.join(code, json, new Sync.Done() { public void on(boolean ok, String t) { result(ok, t); } });

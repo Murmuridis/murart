@@ -1,0 +1,26 @@
+@font-face{font-family:C;font-weight:400;src:url(fonts/c-latin-400.woff2)}
+@font-face{font-family:C;font-weight:400;src:url(fonts/c-cyrillic-400.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:C;font-weight:600;src:url(fonts/c-latin-600.woff2)}
+@font-face{font-family:C;font-weight:600;src:url(fonts/c-cyrillic-600.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:O;src:url(fonts/o-latin.woff2)}
+@font-face{font-family:O;src:url(fonts/o-cyrillic.woff2);unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{background:#0d0b09;color:#f6efe2;font:400 17px/1.4 C,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;touch-action:manipulation}
+main{flex:1;min-width:0;max-width:34rem;margin:0 auto;display:flex;flex-direction:column;gap:.9rem;padding:calc(1rem + env(safe-area-inset-top)) 1.2rem calc(1.2rem + env(safe-area-inset-bottom))}
+h1{font:400 2.1rem/1.1 O,serif;overflow-wrap:anywhere}h2{font:400 1.55rem/1.15 O,serif}
+.dim{color:#c9bda8}.gold{color:#e3c27a}.ok{color:#8fcf9b}.no{color:#f0a08c}
+.top{display:flex;justify-content:space-between;gap:1rem;color:#c9bda8}.top b{color:#f6efe2}
+.g{flex:1}
+button,input{font:inherit;color:inherit}
+button{min-height:3.7rem;padding:.7rem 1.1rem;border:1px solid #5b4e38;border-radius:.4rem;background:#17130f;font-weight:600;width:100%;overflow-wrap:anywhere}
+button.p{background:#e3c27a;border-color:#e3c27a;color:#17120b}button:disabled{opacity:.45}
+button.on{border-color:#e3c27a;background:#3a2d1c;opacity:1}
+.opts{display:grid;gap:.7rem}.opts button{text-align:left}
+input{width:100%;min-height:3.4rem;padding:.6rem 1rem;border:1px solid #5b4e38;border-radius:.4rem;background:#17130f;font-size:1.1rem}
+button:focus-visible,input:focus{outline:.15rem solid #fff6e0;outline-offset:.12rem}
+.tb{height:.35rem;border-radius:1rem;background:#5b4e38;overflow:hidden}.tb i{display:block;height:100%;background:#e3c27a}.tb.hot i{background:#f0a08c}
+.big{font:400 4.2rem/1 O,serif;color:#e3c27a;text-align:center}
+.mid{text-align:center}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}.st button{padding:.4rem;min-height:3.3rem}
+input[type=range]{padding:0;border:0;background:none;accent-color:#e3c27a;min-height:2.6rem}
