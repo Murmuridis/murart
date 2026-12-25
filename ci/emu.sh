@@ -38,8 +38,8 @@ fi
 adb shell am start -n $PK/.MainActivity >/dev/null; sleep 10; shot 9-again
 # игра вдвоём: настоящий сервер на устройстве, два «телефона» через nc
 tap 'Игры'; tap 'Вдвоём.*'; sleep 4; shot 10-lobby; dump
-AD=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]{4}' /tmp/u.xml | head -1); PIN=$(grep -oE 'text="[0-9]{4}"' /tmp/u.xml | head -1 | grep -oE '[0-9]{4}'); echo "адрес $AD код $PIN"
-req(){ printf '%b' "$1" > /tmp/r; adb push /tmp/r /data/local/tmp/r >/dev/null; adb shell "nc -w 6 ${AD%:*} ${AD#*:} < /data/local/tmp/r" | tr -d '\r'; }
+AD=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+:[0-9]{4}' /tmp/u.xml | head -1); PIN=$(grep -oE '="([^"]*код[^"0-9]*)?[0-9]{4} *"' /tmp/u.xml | head -1 | grep -oE '[0-9]{4}'); echo "адрес $AD код $PIN"
+req(){ printf '%b' "$1" > /tmp/r; adb push /tmp/r /data/local/tmp/r >/dev/null 2>&1; adb shell "nc -w 6 ${AD%:*} ${AD#*:} < /data/local/tmp/r" | tr -d '\r'; }
 say(){ req "POST /api/in?id=$1&k=$PIN HTTP/1.1\r\nContent-Length: $(printf %s "$2" | wc -c)\r\n\r\n$2" | head -1; }
 req "GET / HTTP/1.1\r\n\r\n" | grep -E 'HTTP|title' | head -2
 say aaaaaaaa1111 '{"t":"hi","n":"Бася"}'; say bbbbbbbb2222 '{"t":"hi","n":"Женечка"}'; sleep 1; shot 11-ready
