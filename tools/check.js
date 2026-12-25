@@ -10,3 +10,5 @@ console.log(P.length,'картин',Object.keys(ART).length,'художнико�
 
 for(const h of HALL){const q=P.filter(p=>(CITY.find(c=>c[0]==p.c)[6]||'nl')==h[0]);console.log(h[1],q.length,'без репродукции',q.filter(p=>p.x).length)}
 console.log('FALSE_ без картины:',Object.keys(FALSE_).filter(k=>!ids.has(k)),'двойники:',TWINS.filter(t=>!ART[t[0]]||!ART[t[1]]),'города без картин',CITY.filter(c=>!P.some(p=>p.c==c[0])).map(c=>c[0]),'длинные:',P.filter(p=>p.s.length>330).map(p=>p.id+p.s.length));
+
+const F=eval(fs.readFileSync(__dirname+'/../app/assets/facts.js','utf8').replace("'use strict';",'')+';({FP,FA})');for(const k in F.FP)if(!ids.has(k))console.log('факт: нет картины',k);for(const k in F.FA)if(!ART[k])console.log('факт: нет художника',k);const af=[].concat(...Object.values(F.FP),...Object.values(F.FA));console.log('фактов',af.length,'картин',Object.keys(F.FP).length,'художников',Object.keys(F.FA).length,'без источника',af.filter(f=>f.length!=2||!f[1]).length);

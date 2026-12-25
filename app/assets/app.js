@@ -96,10 +96,14 @@ const shell=(pic,pan,q)=>`<div class="les ${q||''}"><div class="pic">${pic}<butt
 let L=null;
 function lesson(id,only){const p=by[id];if(!L||L.id!=id)L={id,st:0,only:!!only};
   draw(shell(pic(p),'<div id="pan" style="display:contents"></div>'));frame(p);pan()}
-function pan(){const p=by[L.id],a=ART[p.a],s=L.st,k=$('#pan');if(!k)return;let h='';
-  const dots=`<div class="dots">${[0,1,2,3,4].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
+// страницы урока: рассказ, три детали, факты (если есть), мастер
+const pages=p=>['s',0,1,2].concat(FP[p.id]?['fp']:[],FA[p.a]?['fa']:[],['m']);
+const facts=l=>l.map(f=>`<p>${f[0]}</p><p class="src">Источник: ${f[1]}</p>`).join('');
+function pan(){const p=by[L.id],a=ART[p.a],s=L.st,pg=pages(p),kd=pg[s],k=$('#pan');if(!k)return;let h='';
+  const dots=`<div class="dots">${pg.map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
   if(s==0)h=`${dots}<div class="gold">${meta(p)}</div><h1>${p.t}</h1><p>${p.s}</p><p class="dim" style="font-size:.85em">${MUS[p.m]}.${p.part?' Показан фрагмент.':''}${p.x==1?' Репродукции нет: авторские права ещё действуют.':p.x?' Репродукции в приложении пока нет.':''}</p><div class="g"></div>${p.x?`<div class="row"><button class="btn" data-a="find" data-v="${p.id}">Увидеть</button><button class="btn p" data-f data-a="step">Дальше</button></div>`:'<button class="btn p" data-f data-a="step">На что смотреть</button>'}`;
   else if(s<4){const l=p.look[s-1];h=`${dots}<div class="gold">${p.x?'Представьте':'Деталь'} ${s} из 3</div><h2>${l[l.length-1]}</h2><div class="g"></div><div class="row"><button class="btn" data-a="prev">Назад</button><button class="btn p" data-f data-a="step">Дальше</button></div>`}
+  else if(kd!='m')h=`${dots}<div class="gold">${kd=='fp'?'История картины':'Из жизни художника'}</div><h2>${kd=='fp'?p.t:a[0]}</h2>${facts((kd=='fp'?FP[p.id]:FA[p.a]).slice(0,2))}<div class="g"></div><div class="row"><button class="btn" data-a="prev">Назад</button><button class="btn p" data-f data-a="step">Дальше</button></div>`;
   else h=`${dots}<div class="gold">Как узнать руку мастера</div><h1>${a[0]}</h1><div class="dim">${a[1]}</div><p>${a[2]}</p><div class="g"></div>
     ${L.only?'<button class="btn p" data-f data-a="back">Готово</button>':'<button class="btn p" data-f data-a="lq">Забрать карту: 2 вопроса</button>'}`;
   k.innerHTML=h;k.parentNode.scrollTop=0;
@@ -184,7 +188,11 @@ function place(){const m=$('.mp');if(!m)return;const W=m.clientWidth,H=m.clientH
   document.querySelectorAll('.pt').forEach(b=>{b.style.left=ox+b.dataset.x*1020*s+'px';b.style.top=oy+b.dataset.y*1000*s+'px'})}
 
 /* ---------- игры, колода, ещё ---------- */
+// лента проверенных фактов
+let FL=[],FI=0;const allF=()=>Object.keys(FP).reduce((r,k)=>r.concat(FP[k].map(f=>({p:by[k],f,t:by[k].t,l:'История картины'}))),[]).concat(Object.keys(FA).reduce((r,k)=>r.concat(FA[k].map(f=>({p:P.find(p=>p.a==k&&!p.x)||P.find(p=>p.a==k),f,t:ART[k][0],l:'Из жизни художника'}))),[]));
+function factv(){if(!FL.length)FL=shuf(allF());const x=FL[FI%FL.length];draw(shell(pic(x.p),`<div style="display:flex;justify-content:space-between;gap:1rem"><span class="gold">${x.l}</span><span class="dim">${FI%FL.length+1} из ${FL.length}</span></div><h1>${x.t}</h1>${facts([x.f])}<p class="dim" style="font-size:.85em">На картине: ${x.p.t}, ${meta(x.p)}</p><div class="g"></div><div class="row"><button class="btn" data-a="open" data-v="${x.p.id}">К картине</button><button class="btn p" data-f data-a="nf">Ещё факт</button></div>`));frame(x.p)}
 function games(){draw(`<div class="page scroll"><h1 style="margin-bottom:1.2rem">Игры</h1><div class="list">${Object.keys(GAME).map((g,i)=>`<button class="it" data-a="play" data-v="${g}"><img src="th/${COVER[g]}.jpg" alt=""><div><h2>${GAME[g][0]}</h2><div class="dim">${GAME[g][1]}</div></div></button>`).join('')}
+  <button class="it" data-a="facts"><img src="th/mona.jpg" alt=""><div><h2>Проверенные факты</h2><div class="dim">Истории картин и художников с указанием источника</div></div></button>
   <button class="it" data-a="gal"><img src="th/delft.jpg" alt=""><div><h2>Режим галереи</h2><div class="dim">Картины сменяют друг друга, как в музее</div></div></button></div></div>`+nav('games'),'.nav .on')}
 let dh='';
 function deck(foc){if(!HR[dh])dh=hall();const H=HR[dh],g=l=>l.filter(p=>card(p.id)&&card(p.id).got).length;
@@ -243,6 +251,7 @@ halls:()=>go(halls),hall:v=>{me().hall=v;save();city=null;dh=v;stack.pop();const
 find:v=>{const u=srch(by[v]);if(tv())go(find,v);else if(A&&A.openUrl)A.openUrl(u);else window.open(u)},
 nav:v=>{city=v=='map'?null:city;if(v=='deck')dh=hall();root(NAV[v])},back,
 les:v=>{L=null;if(view==quiz)stack.pop();go(lesson,v)},open:v=>{L=null;go(lesson,v,!!card(v))},
+facts:()=>{FL=[];FI=0;go(factv)},nf:()=>{FI++;factv()},
 step:()=>{L.st++;pan()},prev:()=>{L.st--;pan()},
 lq:()=>{const p=by[L.id];learn(p);stack.pop();L=null;start([make('fact',p),make(Math.random()<.5?'bel':'who',p)],{name:'Карта',les:true})},
 check,play,exam,ans:answer,again:()=>Q.again(),

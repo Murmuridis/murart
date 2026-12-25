@@ -13,11 +13,11 @@ with sync_playwright() as p:
         r=g.evaluate('''async()=>{
           const out={over:[],wide:[],n:0}; const chk=t=>{const k=$('.pan');out.n++;if(k&&k.scrollHeight>k.clientHeight+3)out.over.push(t+' +'+(k.scrollHeight-k.clientHeight));
             for(const e of document.querySelectorAll('.pan *')){if(e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&getComputedStyle(e).display!='inline'){out.wide.push(t);break}}};
-          for(const p of ROUTE){me().hall=hallOf(p);L=null;go(lesson,p.id);for(let i=0;i<5;i++){chk('урок '+p.id+i);if(i<4)ACT.step()}
+          for(const p of ROUTE){me().hall=hallOf(p);L=null;go(lesson,p.id);const np=pages(p).length;for(let i=0;i<np;i++){chk('урок '+p.id+i);if(i<np-1)ACT.step()}
             ACT.lq();for(const x of [0,1]){chk('вопрос '+p.id);answer(x&&Math.random()<.2?'нет':Q.list[Q.i].r);chk('ответ '+p.id);ACT.next()}ACT.fin()}
           const afterLessons={seen:seen().length,got:got().length,rank:rank()};
           for(const t of ['who','detail','time','twin','bel'])for(let r=0;r<4;r++){play(t);while(Q.i<Q.list.length){const q=Q.list[Q.i];if(!q.two&&(!q.o.includes(q.r)||new Set(q.o).size!=q.o.length))throw Error('варианты '+t+q.p.id);chk(t+' '+q.p.id);answer(Math.random()<.7?q.r:'нет');chk(t+' ответ '+q.p.id);ACT.next()}ACT.fin()}
-          for(const c of CITY){exam(c[0]);while(Q.i<Q.list.length){chk('экз');answer(Q.list[Q.i].r);ACT.next()}ACT.fin()}
+          ACT.facts();for(let i=0;i<allF().length;i++){chk('факт '+i);if(!/Источник: ./.test($('.src').textContent))throw Error('нет источника '+i);ACT.nf()}root(home);for(const c of CITY){exam(c[0]);while(Q.i<Q.list.length){chk('экз');answer(Q.list[Q.i].r);ACT.next()}ACT.fin()}
           const ex=Object.keys(me().ex).length;
           // повторение: сдвигаем сроки
           for(const k in me().cards){me().cards[k].due=day();me().cards[k].box=0}

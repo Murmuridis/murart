@@ -165,3 +165,4 @@ input{background:var(--pan);border:1px solid var(--line);border-radius:.3rem;pad
 .mpi>.btn.p{position:sticky;bottom:0;z-index:2;flex:none}
 .wide .hero.port .tx{gap:1rem}.wide .hero.port h1{font-size:3rem}.wide .hero.port .bt{gap:.65rem}.wide .hero.port .btn{min-height:2.8rem;padding-top:.45rem;padding-bottom:.45rem}
 .wide .hero.px .plt{left:46%}.wide .hero.px .sh{background:none}
+.pan .src{color:var(--dim);font-size:.78em;margin-top:-.55rem;margin-bottom:.35rem}
