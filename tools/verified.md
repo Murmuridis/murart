@@ -14,6 +14,8 @@ toledo (Met), temeraire (National Gallery), dance2 (MoMA), marc (Walker, Вик�
 Пятая часть: drinker (Википедия, WikiArt: Мориц по Хофстеде де Грооту), heda, rself (NGA), wheat (Met), unknown, bogatyrs, peaches (Вокруг света, Культура.РФ),
 appearance (БРЭ), bolshevik (World History Encyclopedia, АиФ), overtown (РБК), dvoika (Рамблер, Википедия), popova (MoMA, Tate), venus (Уффици), athens (Музеи Ватикана),
 matthew (Smarthistory, TheCollector), durer (Старая пинакотека, artnet), meninas (Википедия; про время появления креста источники спорят), jatte (AIC), scream (Нац. музей Осло, CBS), guernica (Reina Sofía).
-Частично: arrow, madonna, schiele, guests, comp7 (эскизы да, срок работы нет), horizon,
-hunters (позировали и Чехов да, «охотничьи нелепости» нет), mona (кража да, «не отдал заказчику» нет), adam (стоя да, «неохотно» нет), memory (сыр да, размер нет).
-Не сверены 5: canaletto wanderer modigliani mondrian circles.
+Шестая часть: canaletto (NGA, Google Arts), wanderer (Википедия), modigliani (Met, Smithsonian), mondrian (Kunsthaus Zürich, Smarthistory, MoMA), circles (Art in Context),
+arrow (NGA, Met; версия о гильдии лучников убрана: источника нет), madonna (Gallerix, РГ, Лента; очередь и разбитые стёкла убраны), schiele (Sotheby's, Belvedere),
+guests (Знание.Россия; обычай снимать драконов убран), comp7 (Третьяковская галерея), horizon (Булатов в «Снобе», Meduza),
+hunters (Вокруг света, Sport24), mona (Smarthistory), adam (EBSCO, PBS), memory (MoMA).
+Сверены все 126. Проверялись главные утверждения; описания того, что видно на картине, отдельно не сверялись.
