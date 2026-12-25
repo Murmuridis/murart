@@ -5,5 +5,7 @@ haywain (National Gallery), ophelia (Tate), rooks, courtyard (mos.ru), letter (�
 dnieper (Культура.РФ, Фонтанка), blue (Рувики), widows (РГ), sevast, filonov (Русский музей), war (Apollo), balloon (Reuters).
 Вторая часть: daniel, hudson, coymans, leyster, mill, road, maas, gself (NGA), goyen (NGA, Тиссен), flowers (NGA, Википедия), forest (NGA, National Gallery),
 swan (Rijksmuseum, CODART), windmill (Rijksmuseum, Википедия), pitcher, cypress, harvest, aristotle (Met), goldfinch, bull (Mauritshuis).
-Частично: hat (доска и львиные головы подтверждены NGA, перевёрнутый портрет под краской ещё сверить).
-Остальные рассказы перечитаны, но с источником ещё не сверены.
+Третья часть: hat (JHNA), balance (NGA), watch (Рейксмузеум), pearl, delft, tulp (Mauritshuis), family (Rijksmuseum), dance, miser, lovers (NGA),
+barge (Русский музей), peace, bartholomew, morozova (Вокруг света), demon (РБК), pushkin, bears (Культура.РФ), ninth, horse (РБК, Сноб),
+beetle (Phillips), fascist (Виртуальный Русский музей), bacchus (National Gallery), sunrise, bar, swing (Wallace Collection), threestud (NPR), queen (RCT), kiss (Belvedere).
+Частично: arrow, madonna, tempest, schiele. Не сверены: остальные 55.
