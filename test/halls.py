@@ -1,3 +1,5 @@
+import threading,sys,json
+D=json.dumps(sys.argv[1].split(',')) if len(sys.argv)>1 else 'null'
 import threading,http.server
 from playwright.sync_api import sync_playwright
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -18,7 +20,7 @@ with sync_playwright() as p:
         sh('l1',"root(home);L=null;go(lesson,'filonov')");sh('l2',"L=null;go(lesson,'sportsmen')");sh('more',"root(more)")
     # детали: контактный лист
     g=b.new_context(viewport={'width':960,'height':540}).new_page();g.goto('http://127.0.0.1:8125/index.html?tv');g.wait_for_timeout(300)
-    ids=g.evaluate("IM.filter(p=>hallOf(p)!='nl').map(p=>p.id)")
+    ids=g.evaluate("(DET=>IM.filter(p=>(DET?DET.includes(p.id):hallOf(p)!='nl')).map(p=>p.id))("+D+")")
     for i in ids:
         g.evaluate(f"L=null;root(home);go(lesson,'{i}')");g.wait_for_timeout(150)
         for s in (1,2,3):
